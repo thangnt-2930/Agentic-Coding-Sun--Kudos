@@ -3,6 +3,31 @@
 :root {
 	--background: #ffffff;
 	--foreground: #171717;
+
+	/* Login screen design tokens */
+	--color-bg-primary: #00101A;
+	--color-header-bg: rgba(11, 15, 18, 0.8);
+	--color-btn-login-bg: #FFEA9E;
+	--color-btn-login-bg-hover: #FFF0B8;
+	--color-btn-login-bg-active: #F5E08E;
+	--color-btn-login-text: #00101A;
+	--color-text-white: #FFFFFF;
+	--color-divider: #2E3940;
+
+	/* Spacing */
+	--spacing-page-x: 144px;
+	--spacing-header-x: 144px;
+	--spacing-header-y: 12px;
+	--spacing-hero-top: 96px;
+	--spacing-hero-bottom: 96px;
+	--spacing-content-gap: 80px;
+	--spacing-text-gap: 24px;
+	--spacing-footer-x: 90px;
+	--spacing-footer-y: 40px;
+
+	/* Border & Radius */
+	--radius-btn: 8px;
+	--radius-lang-btn: 4px;
 }
 
 @theme inline {
@@ -10,6 +35,8 @@
 	--color-foreground: var(--foreground);
 	--font-sans: var(--font-geist-sans);
 	--font-mono: var(--font-geist-mono);
+	--font-montserrat: var(--font-montserrat);
+	--font-montserrat-alt: var(--font-montserrat-alt);
 }
 
 @media (prefers-color-scheme: dark) {
