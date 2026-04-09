@@ -13,8 +13,8 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Screens | 1 |
-| Discovered | 1 |
+| Total Screens | 2 |
+| Discovered | 2 |
 | Remaining | 0 |
 | Completion | 100% |
 
@@ -24,7 +24,8 @@
 
 | # | Screen Name | Screen ID | Figma Link | Status | Detail File | Predicted APIs | Navigations To |
 |---|-------------|-----------|------------|--------|-------------|----------------|----------------|
-| 1 | Login | GzbNeVGJHz | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=662:14387) | discovered | [spec.md](specs/GzbNeVGJHz-login/spec.md) | /auth/callback, Supabase signInWithOAuth | Homepage SAA, Language Dropdown |
+| 1 | Login | GzbNeVGJHz | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=662:14387) | discovered | [spec.md](specs/GzbNeVGJHz-login/spec.md) | /auth/callback, Supabase signInWithOAuth | Homepage SAA, Countdown, Language Dropdown |
+| 2 | Countdown - Prelaunch | 8PJQswPZmU | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2268:35127) | discovered | [spec.md](specs/8PJQswPZmU-countdown-prelaunch/spec.md) | (none - client-side only) | Homepage SAA |
 
 ---
 
@@ -36,6 +37,10 @@ flowchart TD
         Login[Login]
     end
 
+    subgraph Prelaunch["Pre-Event"]
+        Countdown[Countdown - Prelaunch]
+    end
+
     subgraph Main["Main Application"]
         HomepageSAA[Homepage SAA]
     end
@@ -44,7 +49,9 @@ flowchart TD
         LangDropdown[Language Dropdown]
     end
 
-    Login -->|Google OAuth Success| HomepageSAA
+    Login -->|Google OAuth Success + Event Not Started| Countdown
+    Login -->|Google OAuth Success + Event Started| HomepageSAA
+    Countdown -->|Countdown Reaches Zero| HomepageSAA
     Login -->|Click Language Selector| LangDropdown
     LangDropdown -->|Select Language| Login
     HomepageSAA -->|Logout| Login
@@ -58,6 +65,11 @@ flowchart TD
 | Screen | Purpose | Entry Points |
 |--------|---------|--------------|
 | Login | Google OAuth authentication | App launch, Logout redirect |
+
+### Group: Pre-Event
+| Screen | Purpose | Entry Points |
+|--------|---------|--------------|
+| Countdown - Prelaunch | Show time remaining until event starts | After login (if event not started) |
 
 ---
 
@@ -76,6 +88,7 @@ flowchart TD
 flowchart LR
     subgraph Client["Frontend"]
         Login[Login Screen]
+        Countdown[Countdown Page]
         Homepage[Homepage SAA]
     end
 
@@ -84,9 +97,15 @@ flowchart LR
         Session[Session Management]
     end
 
+    subgraph Config["Configuration"]
+        EventDate[NEXT_PUBLIC_EVENT_START_DATE]
+    end
+
     Login -->|signInWithOAuth| GoogleOAuth
     GoogleOAuth -->|callback /auth/callback| Session
-    Session -->|Set session cookie| Homepage
+    Session -->|Set session cookie| Countdown
+    Countdown -->|reads| EventDate
+    Countdown -->|countdown = 0| Homepage
 ```
 
 ---
@@ -98,13 +117,20 @@ flowchart LR
 - Session managed via Supabase SSR cookies (middleware.ts)
 - Protected routes verified in Next.js middleware
 
+### Pre-Event Flow
+- Authenticated users see Countdown page if `NEXT_PUBLIC_EVENT_START_DATE` is in the future
+- Countdown is fully client-side (no API needed)
+- Auto-redirect to Homepage when countdown reaches zero
+
 ### State Management
 - Server state: Supabase Auth session
-- Local state: Language preference (cookie)
+- Local state: Language preference (cookie), countdown timer state
+- Config: Event start date (environment variable)
 
 ### Routing
 - Router: Next.js App Router
-- Login page: `/` or `/login`
+- Login page: `/login`
+- Countdown page: `/countdown` (or `/` when event not started)
 - Auth callback: `/auth/callback`
 - Protected routes require authentication via middleware
 
@@ -115,6 +141,7 @@ flowchart LR
 | Date | Action | Screens | Notes |
 |------|--------|---------|-------|
 | 2026-04-09 | Initial discovery | Login | Started with authentication flow |
+| 2026-04-09 | Continued | Countdown - Prelaunch | Pre-event countdown timer |
 
 ---
 

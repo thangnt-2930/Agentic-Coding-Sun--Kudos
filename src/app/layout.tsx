@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Montserrat, Montserrat_Alternates } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,6 +17,7 @@ const montserrat = Montserrat({
 	variable: "--font-montserrat",
 	subsets: ["latin", "vietnamese"],
 	weight: ["400", "500", "700"],
+	style: ["normal", "italic"],
 	display: "swap",
 });
 
@@ -23,6 +25,12 @@ const montserratAlt = Montserrat_Alternates({
 	variable: "--font-montserrat-alt",
 	subsets: ["latin", "vietnamese"],
 	weight: ["700"],
+	display: "swap",
+});
+
+const digitalNumbers = localFont({
+	src: "../../public/fonts/DigitalNumbers-Regular.ttf",
+	variable: "--font-digital",
 	display: "swap",
 });
 
@@ -42,7 +50,7 @@ export default function RootLayout({
 				<link rel="icon" href="/favicon.svg" type="image/svg+xml"></link>
 			</head>
 			<body
-				className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} ${montserratAlt.variable} antialiased`}
+				className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} ${montserratAlt.variable} ${digitalNumbers.variable} antialiased`}
 			>
 				{children}
 			</body>
