@@ -13,8 +13,8 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Screens | 2 |
-| Discovered | 2 |
+| Total Screens | 3 |
+| Discovered | 3 |
 | Remaining | 0 |
 | Completion | 100% |
 
@@ -26,6 +26,7 @@
 |---|-------------|-----------|------------|--------|-------------|----------------|----------------|
 | 1 | Login | GzbNeVGJHz | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=662:14387) | discovered | [spec.md](specs/GzbNeVGJHz-login/spec.md) | /auth/callback, Supabase signInWithOAuth | Homepage SAA, Countdown, Language Dropdown |
 | 2 | Countdown - Prelaunch | 8PJQswPZmU | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2268:35127) | discovered | [spec.md](specs/8PJQswPZmU-countdown-prelaunch/spec.md) | (none - client-side only) | Homepage SAA |
+| 3 | Homepage SAA | i87tDx10uM | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2167:9026) | discovered | [spec.md](specs/i87tDx10uM-homepage-saa/spec.md) | (none predicted) | Awards Information, Sun* Kudos, Profile Dropdown, Notifications |
 
 ---
 

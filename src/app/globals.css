@@ -28,6 +28,34 @@
 	/* Border & Radius */
 	--radius-btn: 8px;
 	--radius-lang-btn: 4px;
+
+	/* Homepage design tokens */
+	--color-accent-gold: #FFEA9E;
+	--color-accent-gold-hover: #FFF0B8;
+	--color-accent-gold-active: #F5E08E;
+	--color-card-bg: #0A1218;
+	--color-card-border: rgba(255, 234, 158, 0.3);
+	--color-notification-dot: #EF4444;
+	--color-btn-outline-border: rgba(255, 255, 255, 0.5);
+
+	/* Homepage spacing */
+	--spacing-section-gap: 120px;
+	--spacing-countdown-unit-gap: 32px;
+	--spacing-card-grid-gap: 24px;
+	--spacing-card-inner-x: 16px;
+	--spacing-card-inner-y: 20px;
+	--spacing-kudos-x: 80px;
+	--spacing-kudos-y: 60px;
+
+	/* Homepage borders/radius */
+	--radius-card: 12px;
+	--radius-card-image: 24px;
+	--radius-widget: 32px;
+
+	/* Homepage shadows */
+	--shadow-card-glow: 0 0 40px rgba(255, 234, 158, 0.15);
+	--shadow-btn-hover: 0 4px 12px rgba(255, 234, 158, 0.3);
+	--shadow-widget: 0 4px 16px rgba(255, 234, 158, 0.4);
 }
 
 @theme inline {
