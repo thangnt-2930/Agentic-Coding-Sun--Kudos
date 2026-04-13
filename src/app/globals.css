@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* SVN-Gotham font for decorative KUDOS text — fallback to Montserrat if font file not available */
+@font-face {
+	font-family: 'SVN-Gotham';
+	src: url('/fonts/SVN-Gotham.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
 :root {
 	--background: #ffffff;
 	--foreground: #171717;
@@ -56,6 +65,26 @@
 	--shadow-card-glow: 0 0 40px rgba(255, 234, 158, 0.15);
 	--shadow-btn-hover: 0 4px 12px rgba(255, 234, 158, 0.3);
 	--shadow-widget: 0 4px 16px rgba(255, 234, 158, 0.4);
+
+	/* Live Board design tokens */
+	--color-card-bg-cream: #FFF8E1;
+	--color-bg-spotlight: #00070C;
+	--color-heart-active: #F17676;
+	--color-border-gold: #998C5F;
+	--color-text-muted: #999;
+	--color-hashtag-bg: #D4271D;
+	--color-accent-gold-10: rgba(255, 234, 158, 0.1);
+	--color-accent-gold-40: rgba(255, 234, 158, 0.4);
+
+	/* Live Board spacing */
+	--spacing-sidebar-x: 40px;
+
+	/* Live Board borders/radius */
+	--radius-card-kudos: 24px;
+	--radius-pill: 100px;
+
+	/* Live Board effects */
+	--text-shadow-hero: 0 4px 4px rgba(0, 0, 0, 0.25), 0 0 6px #FAE287;
 }
 
 @theme inline {

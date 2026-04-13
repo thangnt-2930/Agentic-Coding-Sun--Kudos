@@ -5,7 +5,7 @@
 - **Figma File Key**: 9ypp4enmFmdK3YAFJLIu6C
 - **Figma URL**: https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C
 - **Created**: 2026-04-09
-- **Last Updated**: 2026-04-09
+- **Last Updated**: 2026-04-13
 
 ---
 
@@ -13,8 +13,8 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Screens | 4 |
-| Discovered | 4 |
+| Total Screens | 5 |
+| Discovered | 5 |
 | Remaining | 0 |
 | Completion | 100% |
 
@@ -28,6 +28,7 @@
 | 2 | Countdown - Prelaunch | 8PJQswPZmU | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2268:35127) | discovered | [spec.md](specs/8PJQswPZmU-countdown-prelaunch/spec.md) | (none - client-side only) | Homepage SAA |
 | 3 | Homepage SAA | i87tDx10uM | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2167:9026) | discovered | [spec.md](specs/i87tDx10uM-homepage-saa/spec.md) | (none predicted) | Awards Information, Sun* Kudos, Profile Dropdown, Notifications |
 | 4 | Hệ thống giải (Awards Information) | zFYDgyj_pD | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=313:8436) | discovered | [spec.md](specs/zFYDgyj_pD-he-thong-giai/spec.md) | (none - static content) | Homepage, Sun* Kudos |
+| 5 | Sun* Kudos - Live Board | MaZUn5xHXZ | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2940:13431) | discovered | [spec.md](specs/MaZUn5xHXZ-live-board/spec.md) | GET /api/kudos, GET /api/kudos/highlights, GET /api/kudos/spotlight, POST /api/kudos, POST /api/kudos/:id/heart, GET /api/users/me/stats | Homepage SAA, Awards Information, Send Kudos Dialog, Secret Box Dialog, User Profile |
 
 ---
 
@@ -45,6 +46,8 @@ flowchart TD
 
     subgraph Main["Main Application"]
         HomepageSAA[Homepage SAA]
+        AwardsInfo[Awards Information]
+        LiveBoard[Sun* Kudos - Live Board]
     end
 
     subgraph Overlays["Overlays"]
@@ -57,6 +60,13 @@ flowchart TD
     Login -->|Click Language Selector| LangDropdown
     LangDropdown -->|Select Language| Login
     HomepageSAA -->|Logout| Login
+    HomepageSAA -->|Click "Sun* Kudos" nav / CTA| LiveBoard
+    HomepageSAA -->|Click "Awards Information" nav / award card| AwardsInfo
+    AwardsInfo -->|Click "Sun* Kudos" nav| LiveBoard
+    AwardsInfo -->|Click "About SAA 2025" nav| HomepageSAA
+    LiveBoard -->|Click "About SAA 2025" nav| HomepageSAA
+    LiveBoard -->|Click "Awards Information" nav| AwardsInfo
+    LiveBoard -->|Click "SEND KUDOS" button| LiveBoard
 ```
 
 ---
@@ -73,6 +83,13 @@ flowchart TD
 |--------|---------|--------------|
 | Countdown - Prelaunch | Show time remaining until event starts | After login (if event not started) |
 
+### Group: Main Application
+| Screen | Purpose | Entry Points |
+|--------|---------|--------------|
+| Homepage SAA | Main landing page and hub | After login/countdown |
+| Awards Information | Award categories detail | Homepage nav/CTA, Live Board nav |
+| Sun* Kudos - Live Board | Kudos recognition system - browse, search, send kudos | Homepage nav/CTA, Awards Info nav |
+
 ---
 
 ## API Endpoints Summary
@@ -81,6 +98,10 @@ flowchart TD
 |----------|--------|---------------|---------|
 | /auth/callback | GET | Login | Handle Google OAuth callback |
 | Supabase signInWithOAuth | - | Login | Initiate Google OAuth flow |
+| /api/kudos | GET | Live Board | Fetch all kudos (paginated, filterable, searchable) |
+| /api/kudos/highlights | GET | Live Board | Fetch highlighted/featured kudos for carousel |
+| /api/kudos/spotlight | GET | Live Board | Fetch top kudos recipients for spotlight board |
+| /api/kudos | POST | Live Board | Send a new kudos to a colleague |
 
 ---
 
@@ -92,6 +113,7 @@ flowchart LR
         Login[Login Screen]
         Countdown[Countdown Page]
         Homepage[Homepage SAA]
+        LiveBoard[Sun* Kudos - Live Board]
     end
 
     subgraph Auth["Supabase Auth"]
@@ -99,8 +121,16 @@ flowchart LR
         Session[Session Management]
     end
 
+    subgraph API["Backend API"]
+        KudosAPI[Kudos Service]
+    end
+
     subgraph Config["Configuration"]
         EventDate[NEXT_PUBLIC_EVENT_START_DATE]
+    end
+
+    subgraph Storage["Data"]
+        DB[(Database)]
     end
 
     Login -->|signInWithOAuth| GoogleOAuth
@@ -108,6 +138,12 @@ flowchart LR
     Session -->|Set session cookie| Countdown
     Countdown -->|reads| EventDate
     Countdown -->|countdown = 0| Homepage
+    Homepage -->|navigate| LiveBoard
+    LiveBoard -->|GET /api/kudos| KudosAPI
+    LiveBoard -->|GET /api/kudos/highlights| KudosAPI
+    LiveBoard -->|GET /api/kudos/spotlight| KudosAPI
+    LiveBoard -->|POST /api/kudos| KudosAPI
+    KudosAPI --> DB
 ```
 
 ---
@@ -144,12 +180,18 @@ flowchart LR
 |------|--------|---------|-------|
 | 2026-04-09 | Initial discovery | Login | Started with authentication flow |
 | 2026-04-09 | Continued | Countdown - Prelaunch | Pre-event countdown timer |
+| 2026-04-09 | Continued | Homepage SAA | Main landing page with awards grid and kudos CTA |
+| 2026-04-09 | Continued | Awards Information | Award categories detail page |
+| 2026-04-13 | Continued | Sun* Kudos - Live Board | Kudos recognition system with search, highlights, spotlight, and all kudos |
 
 ---
 
 ## Next Steps
 
-- [ ] Discover Homepage SAA screen
-- [ ] Discover Sun*Kudos - Live board screen
+- [x] Discover Homepage SAA screen
+- [x] Discover Sun* Kudos - Live Board screen
 - [ ] Map complete navigation paths
+- [ ] Verify all cross-screen navigation links
+- [ ] Run API Spec mode to generate OpenAPI from discoveries
+- [ ] Run Database mode to design schema
 - [ ] Review with design team
