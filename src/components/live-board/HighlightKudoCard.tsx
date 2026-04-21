@@ -8,6 +8,7 @@ interface HighlightKudoCardProps {
   kudos: KudosPost;
   liked?: boolean;
   heartCount?: number;
+  heartDisabled?: boolean;
   onHeartToggle?: () => void;
   onCopyLink?: () => void;
   copyLinkLabel?: string;
@@ -29,6 +30,7 @@ export function HighlightKudoCard({
   kudos,
   liked,
   heartCount,
+  heartDisabled,
   onHeartToggle,
   onCopyLink,
   copyLinkLabel = "Copy Link",
@@ -79,6 +81,7 @@ export function HighlightKudoCard({
         <HeartButton
           liked={displayLiked}
           count={displayCount}
+          disabled={heartDisabled}
           onToggle={onHeartToggle ?? (() => {})}
         />
         <div className="flex items-center gap-2">

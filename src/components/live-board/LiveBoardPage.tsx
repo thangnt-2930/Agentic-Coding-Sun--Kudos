@@ -61,6 +61,7 @@ export function LiveBoardPage({
           filterHashtagLabel={t.filterHashtag}
           filterDepartmentLabel={t.filterDepartment}
           initialKudos={highlightKudos}
+          currentUserId={currentUserId}
           copyLinkLabel={t.copyLinkLabel}
           copyLinkToast={t.copyLinkToast}
           viewDetailsLabel={t.viewDetailsLabel}
@@ -83,6 +84,7 @@ export function LiveBoardPage({
         subtitle={t.sectionSubtitle}
         title={t.allKudosTitle}
         initialKudos={initialKudos}
+        currentUserId={currentUserId}
         userStats={userStats}
         giftRecipients={giftRecipients}
         rankUpgrades={rankUpgrades}

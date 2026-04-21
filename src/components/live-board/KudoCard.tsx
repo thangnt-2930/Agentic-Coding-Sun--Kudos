@@ -9,6 +9,7 @@ interface KudoCardProps {
   kudos: KudosPost;
   liked?: boolean;
   heartCount?: number;
+  heartDisabled?: boolean;
   onHeartToggle?: () => void;
   onCopyLink?: () => void;
   copyLinkLabel?: string;
@@ -25,7 +26,7 @@ function formatTimestamp(dateString: string): string {
   return `${hours}:${minutes} - ${month}/${day}/${year}`;
 }
 
-export function KudoCard({ kudos, liked, heartCount, onHeartToggle, onCopyLink, copyLinkLabel = "Copy Link", onHashtagClick }: KudoCardProps) {
+export function KudoCard({ kudos, liked, heartCount, heartDisabled, onHeartToggle, onCopyLink, copyLinkLabel = "Copy Link", onHashtagClick }: KudoCardProps) {
   const displayLiked = liked ?? kudos.isLikedByCurrentUser;
   const displayCount = heartCount ?? kudos.heartCount;
   const displaySender = kudos.anonymous
@@ -99,6 +100,7 @@ export function KudoCard({ kudos, liked, heartCount, onHeartToggle, onCopyLink, 
         <HeartButton
           liked={displayLiked}
           count={displayCount}
+          disabled={heartDisabled}
           onToggle={onHeartToggle ?? (() => {})}
         />
         <CopyLinkButton

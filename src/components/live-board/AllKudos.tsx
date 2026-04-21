@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useMemo } from "react";
 import { DisplaySectionHeader } from "./DisplaySectionHeader";
 import { KudoCard } from "./KudoCard";
 import { KudosSidebar } from "./KudosSidebar";
 import { Toast } from "./Toast";
 import { useKudosFeed } from "@/hooks/use-kudos-feed";
 import { useKudoModalStore } from "@/libs/stores/kudo-modal-store";
-import { useHeartToggle } from "@/hooks/use-heart-toggle";
+import { useHeartToggle, buildHeartInitial } from "@/hooks/use-heart-toggle";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { useUserStats } from "@/hooks/use-user-stats";
 import type { KudosPost, UserStats, GiftRecipient, RankUpgrade } from "@/types/live-board";
@@ -16,6 +16,7 @@ interface AllKudosProps {
   subtitle: string;
   title: string;
   initialKudos: KudosPost[];
+  currentUserId?: string | null;
   userStats: UserStats;
   giftRecipients: GiftRecipient[];
   rankUpgrades: RankUpgrade[];
@@ -37,6 +38,7 @@ export function AllKudos({
   subtitle,
   title,
   initialKudos,
+  currentUserId = null,
   userStats: initialUserStats,
   giftRecipients,
   rankUpgrades,
@@ -57,10 +59,7 @@ export function AllKudos({
     }
   }, [pendingKudo, feed, consumePending]);
 
-  const heartInitial = new Map<string, { liked: boolean; count: number }>();
-  for (const k of initialKudos) {
-    heartInitial.set(k.id, { liked: k.isLikedByCurrentUser, count: k.heartCount });
-  }
+  const heartInitial = useMemo(() => buildHeartInitial(feed.kudos), [feed.kudos]);
   const hearts = useHeartToggle(heartInitial);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -90,11 +89,11 @@ export function AllKudos({
   );
 
   const handleHeartToggle = useCallback(
-    (kudosId: string) => {
-      hearts.toggleHeart(kudosId);
+    (kudosId: string, senderId: string) => {
+      hearts.toggleHeart(kudosId, { senderId, currentUserId });
       setTimeout(refreshStats, 500);
     },
-    [hearts, refreshStats],
+    [hearts, refreshStats, currentUserId],
   );
 
   const handleCopyLink = useCallback(
@@ -118,7 +117,8 @@ export function AllKudos({
               kudos={k}
               liked={hearts.isLiked(k.id)}
               heartCount={hearts.heartCount(k.id)}
-              onHeartToggle={() => handleHeartToggle(k.id)}
+              heartDisabled={!!currentUserId && k.senderId === currentUserId}
+              onHeartToggle={() => handleHeartToggle(k.id, k.senderId)}
               onCopyLink={() => handleCopyLink(k.id)}
               copyLinkLabel={copyLinkLabel}
               onHashtagClick={handleHashtagClick}

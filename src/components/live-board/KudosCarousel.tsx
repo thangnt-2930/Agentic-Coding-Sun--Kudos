@@ -22,6 +22,7 @@ interface KudosCarouselProps {
   };
   isLiked?: (id: string) => boolean;
   heartCount?: (id: string) => number;
+  isHeartDisabled?: (id: string) => boolean;
   onHeartToggle?: (id: string) => void;
   onCopyLink?: (id: string) => void;
   copyLinkLabel?: string;
@@ -47,6 +48,7 @@ export function KudosCarousel({
   touchHandlers,
   isLiked,
   heartCount,
+  isHeartDisabled,
   onHeartToggle,
   onCopyLink,
   copyLinkLabel,
@@ -83,6 +85,7 @@ export function KudosCarousel({
         kudos={k}
         liked={isLiked?.(k.id)}
         heartCount={heartCount?.(k.id)}
+        heartDisabled={isHeartDisabled?.(k.id)}
         onHeartToggle={onHeartToggle ? () => onHeartToggle(k.id) : undefined}
         onCopyLink={onCopyLink ? () => onCopyLink(k.id) : undefined}
         copyLinkLabel={copyLinkLabel}
@@ -141,6 +144,7 @@ export function KudosCarousel({
                 kudos={k}
                 liked={isLiked?.(k.id)}
                 heartCount={heartCount?.(k.id)}
+                heartDisabled={isHeartDisabled?.(k.id)}
                 onHeartToggle={onHeartToggle ? () => onHeartToggle(k.id) : undefined}
                 onCopyLink={onCopyLink ? () => onCopyLink(k.id) : undefined}
                 copyLinkLabel={copyLinkLabel}

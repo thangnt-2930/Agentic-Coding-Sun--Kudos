@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useCallback } from "react";
+// useCallback already imported; no action needed
 import { DisplaySectionHeader } from "./DisplaySectionHeader";
 import { DropdownFilter } from "./DropdownFilter";
 import { KudosCarousel } from "./KudosCarousel";
@@ -8,7 +9,7 @@ import { CarouselPagination } from "./CarouselPagination";
 import { Toast } from "./Toast";
 import { useCarousel } from "@/hooks/use-carousel";
 import { useHighlightKudos } from "@/hooks/use-highlight-kudos";
-import { useHeartToggle } from "@/hooks/use-heart-toggle";
+import { useHeartToggle, buildHeartInitial } from "@/hooks/use-heart-toggle";
 import { useClipboard } from "@/hooks/use-clipboard";
 import type { KudosPost } from "@/types/live-board";
 
@@ -18,6 +19,7 @@ interface HighlightKudosProps {
   filterHashtagLabel: string;
   filterDepartmentLabel: string;
   initialKudos: KudosPost[];
+  currentUserId?: string | null;
   copyLinkLabel?: string;
   copyLinkToast?: string;
   viewDetailsLabel?: string;
@@ -29,6 +31,7 @@ export function HighlightKudos({
   filterHashtagLabel,
   filterDepartmentLabel,
   initialKudos,
+  currentUserId = null,
   copyLinkLabel = "Copy Link",
   copyLinkToast = "Link copied — ready to share!",
   viewDetailsLabel = "Xem chi tiết",
@@ -45,14 +48,28 @@ export function HighlightKudos({
   const carousel = useCarousel({ total: kudos.length, loop: true });
 
   // Initial heart state map per kudos
-  const heartInitial = useMemo(() => {
-    const map = new Map<string, { liked: boolean; count: number }>();
-    for (const k of kudos) {
-      map.set(k.id, { liked: k.isLikedByCurrentUser, count: k.heartCount });
-    }
-    return map;
-  }, [kudos]);
+  const heartInitial = useMemo(() => buildHeartInitial(kudos), [kudos]);
   const hearts = useHeartToggle(heartInitial);
+
+  // Map kudoId → senderId for self-heart guard (hashtag/department filter re-runs)
+  const senderById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const k of kudos) m.set(k.id, k.senderId);
+    return m;
+  }, [kudos]);
+
+  const handleHeartToggle = useCallback(
+    (kudosId: string) => {
+      const senderId = senderById.get(kudosId);
+      hearts.toggleHeart(kudosId, { senderId, currentUserId });
+    },
+    [hearts, senderById, currentUserId],
+  );
+
+  const isHeartDisabled = useCallback(
+    (kudosId: string) => !!currentUserId && senderById.get(kudosId) === currentUserId,
+    [senderById, currentUserId],
+  );
 
   const { copy, showToast, toastMessage, dismissToast } = useClipboard();
 
@@ -106,7 +123,8 @@ export function HighlightKudos({
             touchHandlers={carousel.touchHandlers}
             isLiked={hearts.isLiked}
             heartCount={hearts.heartCount}
-            onHeartToggle={hearts.toggleHeart}
+            isHeartDisabled={isHeartDisabled}
+            onHeartToggle={handleHeartToggle}
             onCopyLink={handleCopyLink}
             copyLinkLabel={copyLinkLabel}
             viewDetailsLabel={viewDetailsLabel}
