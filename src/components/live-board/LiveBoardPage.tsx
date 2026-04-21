@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { KudosHero } from "./KudosHero";
 import { HighlightKudos } from "./HighlightKudos";
 import { SpotlightBoard } from "./SpotlightBoard";
 import { AllKudos } from "./AllKudos";
+import { useKudoModalStore } from "@/libs/stores/kudo-modal-store";
 import { getLocale } from "@/libs/i18n/locale";
 import { liveBoardTranslations, type LiveBoardTranslations } from "@/libs/i18n/live-board-translations";
 import type { Locale } from "@/libs/i18n/login-translations";
 import type { KudosPost, UserStats, GiftRecipient, RankUpgrade, SpotlightData } from "@/types/live-board";
 
+const SendKudosModal = dynamic(
+  () => import("@/components/send-kudos/SendKudosModal").then((m) => m.SendKudosModal),
+  { ssr: false },
+);
+
 interface LiveBoardPageProps {
+  currentUserId: string;
   initialKudos: KudosPost[];
   highlightKudos: KudosPost[];
   spotlightData: SpotlightData;
@@ -20,6 +28,7 @@ interface LiveBoardPageProps {
 }
 
 export function LiveBoardPage({
+  currentUserId,
   initialKudos,
   highlightKudos,
   spotlightData,
@@ -27,6 +36,7 @@ export function LiveBoardPage({
   giftRecipients,
   rankUpgrades,
 }: LiveBoardPageProps) {
+  const notifyCreated = useKudoModalStore((s) => s.notifyCreated);
   const [t, setT] = useState<LiveBoardTranslations>(liveBoardTranslations.vi);
 
   useEffect(() => {
@@ -65,6 +75,8 @@ export function LiveBoardPage({
         kudosLabel={t.kudosCounter}
         searchPlaceholder={t.searchPlaceholder}
       />
+
+      <SendKudosModal currentUserId={currentUserId} onSuccess={notifyCreated} />
 
       {/* All Kudos Section */}
       <AllKudos

@@ -5,7 +5,7 @@
 - **Figma File Key**: 9ypp4enmFmdK3YAFJLIu6C
 - **Figma URL**: https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C
 - **Created**: 2026-04-09
-- **Last Updated**: 2026-04-13
+- **Last Updated**: 2026-04-21
 
 ---
 
@@ -13,8 +13,8 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Screens | 5 |
-| Discovered | 5 |
+| Total Screens | 6 |
+| Discovered | 6 |
 | Remaining | 0 |
 | Completion | 100% |
 
@@ -28,7 +28,8 @@
 | 2 | Countdown - Prelaunch | 8PJQswPZmU | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2268:35127) | discovered | [spec.md](specs/8PJQswPZmU-countdown-prelaunch/spec.md) | (none - client-side only) | Homepage SAA |
 | 3 | Homepage SAA | i87tDx10uM | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2167:9026) | discovered | [spec.md](specs/i87tDx10uM-homepage-saa/spec.md) | (none predicted) | Awards Information, Sun* Kudos, Profile Dropdown, Notifications |
 | 4 | Hệ thống giải (Awards Information) | zFYDgyj_pD | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=313:8436) | discovered | [spec.md](specs/zFYDgyj_pD-he-thong-giai/spec.md) | (none - static content) | Homepage, Sun* Kudos |
-| 5 | Sun* Kudos - Live Board | MaZUn5xHXZ | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2940:13431) | discovered | [spec.md](specs/MaZUn5xHXZ-live-board/spec.md) | GET /api/kudos, GET /api/kudos/highlights, GET /api/kudos/spotlight, POST /api/kudos, POST /api/kudos/:id/heart, GET /api/users/me/stats | Homepage SAA, Awards Information, Send Kudos Dialog, Secret Box Dialog, User Profile |
+| 5 | Sun* Kudos - Live Board | MaZUn5xHXZ | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2940:13431) | discovered | [spec.md](specs/MaZUn5xHXZ-live-board/spec.md) | GET /api/kudos, GET /api/kudos/highlights, GET /api/kudos/spotlight, POST /api/kudos, POST /api/kudos/:id/heart, GET /api/users/me/stats | Homepage SAA, Awards Information, Viết Kudo (Send Kudos Dialog), Secret Box Dialog, User Profile |
+| 6 | Viết Kudo (Send Kudos Dialog) | ihQ26W78P2 | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=520:11602) | discovered | [spec.md](specs/ihQ26W78P2-viet-kudo/spec.md) | GET /api/users?search=, GET /api/awards, GET /api/hashtags, POST /api/uploads, POST /api/kudos | Sun* Kudos - Live Board, Homepage SAA, Awards Information |
 
 ---
 
@@ -52,6 +53,7 @@ flowchart TD
 
     subgraph Overlays["Overlays"]
         LangDropdown[Language Dropdown]
+        VietKudo[Viết Kudo - Send Kudos Dialog]
     end
 
     Login -->|Google OAuth Success + Event Not Started| Countdown
@@ -66,7 +68,11 @@ flowchart TD
     AwardsInfo -->|Click "About SAA 2025" nav| HomepageSAA
     LiveBoard -->|Click "About SAA 2025" nav| HomepageSAA
     LiveBoard -->|Click "Awards Information" nav| AwardsInfo
-    LiveBoard -->|Click "SEND KUDOS" button| LiveBoard
+    LiveBoard -->|Click input bar / "SEND KUDOS" button| VietKudo
+    VietKudo -->|Click "Hủy" / close| LiveBoard
+    VietKudo -->|Submit "Gửi" success| LiveBoard
+    VietKudo -->|Header "About SAA 2025"| HomepageSAA
+    VietKudo -->|Header "Awards Information"| AwardsInfo
 ```
 
 ---
@@ -90,6 +96,12 @@ flowchart TD
 | Awards Information | Award categories detail | Homepage nav/CTA, Live Board nav |
 | Sun* Kudos - Live Board | Kudos recognition system - browse, search, send kudos | Homepage nav/CTA, Awards Info nav |
 
+### Group: Overlays / Modals
+| Screen | Purpose | Entry Points |
+|--------|---------|--------------|
+| Viết Kudo (Send Kudos Dialog) | Compose and submit a new kudo (recipient, award, message, hashtags, images, anonymous) | Live Board input bar / "SEND KUDOS" button |
+| Language Dropdown | Switch UI language | Header language button (any screen) |
+
 ---
 
 ## API Endpoints Summary
@@ -101,7 +113,11 @@ flowchart TD
 | /api/kudos | GET | Live Board | Fetch all kudos (paginated, filterable, searchable) |
 | /api/kudos/highlights | GET | Live Board | Fetch highlighted/featured kudos for carousel |
 | /api/kudos/spotlight | GET | Live Board | Fetch top kudos recipients for spotlight board |
-| /api/kudos | POST | Live Board | Send a new kudos to a colleague |
+| /api/kudos | POST | Live Board, Viết Kudo | Send a new kudos to a colleague |
+| /api/users?search= | GET | Viết Kudo | Autocomplete recipient search |
+| /api/awards | GET | Viết Kudo | List awards for Giải field |
+| /api/hashtags | GET | Viết Kudo | Suggested hashtags for picker |
+| /api/uploads | POST | Viết Kudo | Upload attached images (max 5) |
 
 ---
 
@@ -114,6 +130,7 @@ flowchart LR
         Countdown[Countdown Page]
         Homepage[Homepage SAA]
         LiveBoard[Sun* Kudos - Live Board]
+        VietKudo[Viết Kudo Modal]
     end
 
     subgraph Auth["Supabase Auth"]
@@ -142,7 +159,12 @@ flowchart LR
     LiveBoard -->|GET /api/kudos| KudosAPI
     LiveBoard -->|GET /api/kudos/highlights| KudosAPI
     LiveBoard -->|GET /api/kudos/spotlight| KudosAPI
-    LiveBoard -->|POST /api/kudos| KudosAPI
+    LiveBoard -->|Open dialog| VietKudo
+    VietKudo -->|GET /api/users?search=| KudosAPI
+    VietKudo -->|GET /api/awards| KudosAPI
+    VietKudo -->|GET /api/hashtags| KudosAPI
+    VietKudo -->|POST /api/uploads| KudosAPI
+    VietKudo -->|POST /api/kudos| KudosAPI
     KudosAPI --> DB
 ```
 
@@ -183,6 +205,7 @@ flowchart LR
 | 2026-04-09 | Continued | Homepage SAA | Main landing page with awards grid and kudos CTA |
 | 2026-04-09 | Continued | Awards Information | Award categories detail page |
 | 2026-04-13 | Continued | Sun* Kudos - Live Board | Kudos recognition system with search, highlights, spotlight, and all kudos |
+| 2026-04-21 | Continued | Viết Kudo (Send Kudos Dialog) | Modal on top of Live Board for composing/sending a kudo (recipient, award, rich text, hashtags, images, anonymous) |
 
 ---
 
@@ -190,6 +213,7 @@ flowchart LR
 
 - [x] Discover Homepage SAA screen
 - [x] Discover Sun* Kudos - Live Board screen
+- [x] Discover Viết Kudo (Send Kudos Dialog)
 - [ ] Map complete navigation paths
 - [ ] Verify all cross-screen navigation links
 - [ ] Run API Spec mode to generate OpenAPI from discoveries

@@ -1,17 +1,21 @@
 import { createClient } from "@/libs/supabase/server";
+import { sanitizeKudoHtml, extractMentionIds } from "@/libs/sanitize-html";
 import type { KudosPost, PaginatedResponse } from "@/types/live-board";
 import type { CreateKudosInput, ListKudosInput, HighlightKudosInput } from "./schemas";
 
 const KUDOS_SELECT = `
   id,
+  title,
   message,
   images,
+  anonymous,
   created_at,
   sender_id,
   receiver_id,
   sender:profiles!kudos_sender_id_fkey(id, name, avatar_url, department, star_count, hero_title),
   receiver:profiles!kudos_receiver_id_fkey(id, name, avatar_url, department, star_count, hero_title),
   hashtags:kudos_hashtags(hashtag:hashtags(name)),
+  mentions:kudo_mentions(user:profiles!kudo_mentions_mentioned_user_id_fkey(id, name, avatar_url)),
   hearts(count)
 ` as const;
 
@@ -19,6 +23,7 @@ function mapKudosRow(row: Record<string, unknown>): KudosPost {
   const sender = row.sender as Record<string, unknown>;
   const receiver = row.receiver as Record<string, unknown>;
   const hashtagJoins = row.hashtags as Array<{ hashtag: { name: string } }>;
+  const mentionJoins = row.mentions as Array<{ user: { id: string; name: string; avatar_url: string | null } }> | null;
   const heartsAgg = row.hearts as Array<{ count: number }>;
 
   return {
@@ -41,9 +46,17 @@ function mapKudosRow(row: Record<string, unknown>): KudosPost {
       starCount: receiver.star_count as number,
       heroTitle: (receiver.hero_title as string) || null,
     },
+    title: (row.title as string) ?? "",
     message: row.message as string,
     hashtags: hashtagJoins?.map((h) => h.hashtag.name) ?? [],
     images: (row.images as string[]) ?? [],
+    mentions:
+      mentionJoins?.map((m) => ({
+        id: m.user.id,
+        name: m.user.name,
+        avatarUrl: m.user.avatar_url,
+      })) ?? [],
+    anonymous: Boolean(row.anonymous),
     heartCount: heartsAgg?.[0]?.count ?? 0,
     isLikedByCurrentUser: false,
     createdAt: row.created_at as string,
@@ -135,13 +148,19 @@ export async function createKudos(
 ): Promise<{ data: { id: string } | null; error: string | null }> {
   const supabase = await createClient();
 
+  const cleanMessage = sanitizeKudoHtml(input.message);
+  const htmlMentions = extractMentionIds(cleanMessage);
+  const mergedMentions = Array.from(new Set([...input.mentions, ...htmlMentions]));
+
   const { data, error } = await supabase
     .from("kudos")
     .insert({
       sender_id: senderId,
       receiver_id: input.receiverId,
-      message: input.message,
+      title: input.title,
+      message: cleanMessage,
       images: input.images,
+      anonymous: input.anonymous,
     })
     .select("id")
     .single();
@@ -151,15 +170,52 @@ export async function createKudos(
   }
 
   if (input.hashtags.length > 0) {
-    await supabase.from("kudos_hashtags").insert(
+    const { error: hashtagErr } = await supabase.from("kudos_hashtags").insert(
       input.hashtags.map((hashtagId) => ({
         kudos_id: data.id,
         hashtag_id: hashtagId,
       })),
     );
+    if (hashtagErr) {
+      return { data: null, error: hashtagErr.message };
+    }
+  }
+
+  if (mergedMentions.length > 0) {
+    const { error: mentionErr } = await supabase.from("kudo_mentions").insert(
+      mergedMentions.map((userId) => ({
+        kudos_id: data.id,
+        mentioned_user_id: userId,
+      })),
+    );
+    if (mentionErr) {
+      return { data: null, error: mentionErr.message };
+    }
   }
 
   return { data: { id: data.id }, error: null };
+}
+
+export async function getKudoById(
+  kudoId: string,
+  currentUserId: string,
+): Promise<{ data: KudosPost | null; error: string | null }> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("kudos")
+    .select(KUDOS_SELECT)
+    .eq("id", kudoId)
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  const mapped = mapKudosRow(data as unknown as Record<string, unknown>);
+  const likedIds = await getUserLikedKudosIds(currentUserId, [mapped.id]);
+  mapped.isLikedByCurrentUser = likedIds.has(mapped.id);
+  return { data: mapped, error: null };
 }
 
 async function getUserLikedKudosIds(

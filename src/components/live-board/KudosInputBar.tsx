@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { PenIcon } from "@/components/icons/PenIcon";
 import { SearchIcon } from "@/components/icons/SearchIcon";
+import { useKudoModalStore } from "@/libs/stores/kudo-modal-store";
 
 interface KudosInputBarProps {
   placeholder: string;
@@ -9,10 +11,22 @@ interface KudosInputBarProps {
 }
 
 export function KudosInputBar({ placeholder, onClick }: KudosInputBarProps) {
+  const open = useKudoModalStore((s) => s.open);
+  const ref = useRef<HTMLButtonElement>(null);
+
+  function handleClick() {
+    if (onClick) {
+      onClick();
+      return;
+    }
+    open(ref.current);
+  }
+
   return (
     <button
+      ref={ref}
       type="button"
-      onClick={onClick}
+      onClick={handleClick}
       className="
         w-full flex items-center gap-2.5
         px-6 py-4

@@ -91,7 +91,15 @@ describe("kudos-service", () => {
       });
 
       const result = await createKudos(
-        { receiverId: "u2", message: "Great work!", hashtags: ["h1"], images: [] },
+        {
+          receiverId: "u2",
+          title: "Great teammate",
+          message: "Great work!",
+          hashtags: ["h1"],
+          images: [],
+          mentions: [],
+          anonymous: false,
+        },
         "u1",
       );
 

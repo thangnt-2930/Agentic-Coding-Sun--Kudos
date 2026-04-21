@@ -9,13 +9,15 @@ const mockKudos: KudosPost[] = [
   {
     id: "k1", senderId: "u1", receiverId: "u2",
     sender: mockUser, receiver: { ...mockUser, id: "u2", name: "Bob" },
-    message: "Thank you card 1!", hashtags: [], images: [],
+    title: "Title 1", message: "Thank you card 1!", hashtags: [], images: [],
+    mentions: [], anonymous: false,
     heartCount: 5, isLikedByCurrentUser: false, createdAt: "2026-04-13T10:00:00Z",
   },
   {
     id: "k2", senderId: "u1", receiverId: "u2",
     sender: mockUser, receiver: { ...mockUser, id: "u2", name: "Bob" },
-    message: "Thank you card 2!", hashtags: [], images: [],
+    title: "Title 2", message: "Thank you card 2!", hashtags: [], images: [],
+    mentions: [], anonymous: false,
     heartCount: 10, isLikedByCurrentUser: true, createdAt: "2026-04-13T11:00:00Z",
   },
 ];

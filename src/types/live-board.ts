@@ -13,12 +13,21 @@ export type KudosPost = {
   receiverId: string;
   sender: UserSummary;
   receiver: UserSummary;
+  title: string;
   message: string;
   hashtags: string[];
   images: string[];
+  mentions: MentionUser[];
+  anonymous: boolean;
   heartCount: number;
   isLikedByCurrentUser: boolean;
   createdAt: string;
+};
+
+export type MentionUser = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
 };
 
 export type SpotlightEntry = {

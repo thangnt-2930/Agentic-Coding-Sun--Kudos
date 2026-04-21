@@ -28,11 +28,21 @@ function formatTimestamp(dateString: string): string {
 export function KudoCard({ kudos, liked, heartCount, onHeartToggle, onCopyLink, copyLinkLabel = "Copy Link", onHashtagClick }: KudoCardProps) {
   const displayLiked = liked ?? kudos.isLikedByCurrentUser;
   const displayCount = heartCount ?? kudos.heartCount;
+  const displaySender = kudos.anonymous
+    ? {
+        ...kudos.sender,
+        name: "Người ẩn danh",
+        avatarUrl: "",
+        department: "",
+        starCount: 0,
+        heroTitle: null,
+      }
+    : kudos.sender;
   return (
     <article className="flex flex-col gap-4 pt-6 pb-6 pl-6 pr-4 bg-[var(--color-card-bg-cream)] rounded-[var(--radius-card-kudos)]">
       {/* Sender → Receiver */}
       <UserInfoBlock
-        sender={kudos.sender}
+        sender={displaySender}
         receiver={kudos.receiver}
         variant="light"
         avatarSize={48}
@@ -46,10 +56,18 @@ export function KudoCard({ kudos, liked, heartCount, onHeartToggle, onCopyLink, 
         {formatTimestamp(kudos.createdAt)}
       </time>
 
-      {/* Message content (5-line clamp) */}
-      <p className="font-[family-name:var(--font-montserrat)] text-xl font-bold leading-8 text-[#00101A] line-clamp-5">
-        {kudos.message}
-      </p>
+      {/* Danh hiệu headline */}
+      {kudos.title && (
+        <h3 className="font-[family-name:var(--font-montserrat)] text-[22px] font-bold leading-7 text-[#00101A]">
+          {kudos.title}
+        </h3>
+      )}
+
+      {/* Message content (5-line clamp) — renders HTML from TipTap (sanitized server-side) */}
+      <div
+        className="font-[family-name:var(--font-montserrat)] text-xl font-bold leading-8 text-[#00101A] line-clamp-5 kudo-message"
+        dangerouslySetInnerHTML={{ __html: kudos.message }}
+      />
 
       {/* Attached images */}
       {kudos.images.length > 0 && (

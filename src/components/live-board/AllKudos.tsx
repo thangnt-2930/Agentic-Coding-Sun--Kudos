@@ -6,6 +6,7 @@ import { KudoCard } from "./KudoCard";
 import { KudosSidebar } from "./KudosSidebar";
 import { Toast } from "./Toast";
 import { useKudosFeed } from "@/hooks/use-kudos-feed";
+import { useKudoModalStore } from "@/libs/stores/kudo-modal-store";
 import { useHeartToggle } from "@/hooks/use-heart-toggle";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { useUserStats } from "@/hooks/use-user-stats";
@@ -46,6 +47,15 @@ export function AllKudos({
   const feed = useKudosFeed({ initialKudos });
   const { stats, refresh: refreshStats } = useUserStats(initialUserStats);
   const { copy, showToast, toastMessage, dismissToast } = useClipboard();
+  const pendingKudo = useKudoModalStore((s) => s.pendingKudo);
+  const consumePending = useKudoModalStore((s) => s.consumePending);
+
+  useEffect(() => {
+    if (pendingKudo) {
+      feed.prependKudos(pendingKudo);
+      consumePending();
+    }
+  }, [pendingKudo, feed, consumePending]);
 
   const heartInitial = new Map<string, { liked: boolean; count: number }>();
   for (const k of initialKudos) {

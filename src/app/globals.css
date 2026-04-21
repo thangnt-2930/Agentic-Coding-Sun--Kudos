@@ -89,6 +89,20 @@
 
 	/* Live Board effects */
 	--text-shadow-hero: 0 4px 4px rgba(0, 0, 0, 0.25), 0 0 6px #FAE287;
+
+	/* Viết Kudo modal design tokens */
+	--color-kudo-modal-bg: var(--color-card-bg-cream);
+	--color-link-accent: #DFA72D;
+	--color-kudo-required: #CF1322;
+	--color-kudo-error: #D4271D;
+	--color-kudo-btn-secondary-bg: rgba(255, 234, 158, 0.10);
+	--color-kudo-btn-secondary-hover: rgba(255, 234, 158, 0.20);
+
+	/* Z-index map (layering contract — update here, not inline) */
+	--z-header: 40;
+	--z-modal-backdrop: 45;
+	--z-modal: 50;
+	--z-dropdown-above-modal: 60;
 }
 
 @theme inline {

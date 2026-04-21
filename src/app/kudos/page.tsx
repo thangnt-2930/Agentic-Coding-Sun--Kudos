@@ -30,6 +30,7 @@ export default async function KudosPage() {
       <AppHeader activePath="/kudos" />
 
       <LiveBoardPage
+        currentUserId={user.id}
         initialKudos={kudosResult.data?.data ?? []}
         highlightKudos={highlightsResult.data ?? []}
         spotlightData={spotlightResult.data ?? { totalKudos: 0, recipients: [] }}
