@@ -29,7 +29,7 @@ export function KudoCard({ kudos, liked, heartCount, onHeartToggle, onCopyLink, 
   const displayLiked = liked ?? kudos.isLikedByCurrentUser;
   const displayCount = heartCount ?? kudos.heartCount;
   return (
-    <article className="flex flex-col gap-4 p-4 sm:p-6 bg-[var(--color-card-bg-cream)] rounded-[var(--radius-card-kudos)]">
+    <article className="flex flex-col gap-4 pt-6 pb-6 pl-6 pr-4 bg-[var(--color-card-bg-cream)] rounded-[var(--radius-card-kudos)]">
       {/* Sender → Receiver */}
       <UserInfoBlock
         sender={kudos.sender}

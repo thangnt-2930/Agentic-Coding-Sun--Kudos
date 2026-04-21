@@ -47,14 +47,14 @@ export function KudosSidebar({
         onClick={onOpenGift}
       />
 
-      <RankUpgradesList
-        title={labels.rankUpgradesTitle}
-        upgrades={rankUpgrades}
-      />
-
       <GiftRecipientsList
         title={labels.giftRecipientsTitle}
         recipients={giftRecipients}
+      />
+
+      <RankUpgradesList
+        title={labels.rankUpgradesTitle}
+        upgrades={rankUpgrades}
       />
     </aside>
   );

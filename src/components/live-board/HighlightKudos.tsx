@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useCallback } from "react";
 import { DisplaySectionHeader } from "./DisplaySectionHeader";
 import { DropdownFilter } from "./DropdownFilter";
 import { KudosCarousel } from "./KudosCarousel";
 import { CarouselPagination } from "./CarouselPagination";
+import { Toast } from "./Toast";
 import { useCarousel } from "@/hooks/use-carousel";
 import { useHighlightKudos } from "@/hooks/use-highlight-kudos";
+import { useHeartToggle } from "@/hooks/use-heart-toggle";
+import { useClipboard } from "@/hooks/use-clipboard";
 import type { KudosPost } from "@/types/live-board";
 
 interface HighlightKudosProps {
@@ -15,6 +18,9 @@ interface HighlightKudosProps {
   filterHashtagLabel: string;
   filterDepartmentLabel: string;
   initialKudos: KudosPost[];
+  copyLinkLabel?: string;
+  copyLinkToast?: string;
+  viewDetailsLabel?: string;
 }
 
 export function HighlightKudos({
@@ -23,6 +29,9 @@ export function HighlightKudos({
   filterHashtagLabel,
   filterDepartmentLabel,
   initialKudos,
+  copyLinkLabel = "Copy Link",
+  copyLinkToast = "Link copied — ready to share!",
+  viewDetailsLabel = "Xem chi tiết",
 }: HighlightKudosProps) {
   const {
     kudos,
@@ -33,7 +42,27 @@ export function HighlightKudos({
     departments,
   } = useHighlightKudos({ initialKudos });
 
-  const carousel = useCarousel({ total: kudos.length });
+  const carousel = useCarousel({ total: kudos.length, loop: true });
+
+  // Initial heart state map per kudos
+  const heartInitial = useMemo(() => {
+    const map = new Map<string, { liked: boolean; count: number }>();
+    for (const k of kudos) {
+      map.set(k.id, { liked: k.isLikedByCurrentUser, count: k.heartCount });
+    }
+    return map;
+  }, [kudos]);
+  const hearts = useHeartToggle(heartInitial);
+
+  const { copy, showToast, toastMessage, dismissToast } = useClipboard();
+
+  const handleCopyLink = useCallback(
+    (kudosId: string) => {
+      const url = `${window.location.origin}/kudos/${kudosId}`;
+      copy(url, copyLinkToast);
+    },
+    [copy, copyLinkToast],
+  );
 
   // Reset carousel to first card when filters change
   useEffect(() => {
@@ -67,11 +96,20 @@ export function HighlightKudos({
           <KudosCarousel
             kudos={kudos}
             currentIndex={carousel.currentIndex}
+            visualIndex={carousel.visualIndex}
+            isAnimating={carousel.isAnimating}
+            loop
             onPrev={carousel.prev}
             onNext={carousel.next}
             isFirst={carousel.isFirst}
             isLast={carousel.isLast}
             touchHandlers={carousel.touchHandlers}
+            isLiked={hearts.isLiked}
+            heartCount={hearts.heartCount}
+            onHeartToggle={hearts.toggleHeart}
+            onCopyLink={handleCopyLink}
+            copyLinkLabel={copyLinkLabel}
+            viewDetailsLabel={viewDetailsLabel}
           />
 
           <div className="flex justify-center mt-6">
@@ -90,6 +128,8 @@ export function HighlightKudos({
           No highlight kudos available.
         </p>
       )}
+
+      {showToast && <Toast message={toastMessage} onDismiss={dismissToast} />}
     </section>
   );
 }

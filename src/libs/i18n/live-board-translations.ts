@@ -13,6 +13,7 @@ export type LiveBoardTranslations = {
   openGiftButton: string;
   copyLinkLabel: string;
   copyLinkToast: string;
+  viewDetailsLabel: string;
   statKudosReceived: string;
   statKudosSent: string;
   statHeartsReceived: string;
@@ -41,6 +42,7 @@ export const liveBoardTranslations: Record<Locale, LiveBoardTranslations> = {
     openGiftButton: "Mở quà",
     copyLinkLabel: "Copy Link",
     copyLinkToast: "Link copied — ready to share!",
+    viewDetailsLabel: "Xem chi tiết",
     statKudosReceived: "Số Kudos bạn nhận được:",
     statKudosSent: "Số Kudos bạn đã gửi:",
     statHeartsReceived: "Số tim bạn nhận được:",
@@ -67,6 +69,7 @@ export const liveBoardTranslations: Record<Locale, LiveBoardTranslations> = {
     openGiftButton: "Open Gift",
     copyLinkLabel: "Copy Link",
     copyLinkToast: "Link copied — ready to share!",
+    viewDetailsLabel: "View Details",
     statKudosReceived: "Kudos received:",
     statKudosSent: "Kudos sent:",
     statHeartsReceived: "Hearts received:",

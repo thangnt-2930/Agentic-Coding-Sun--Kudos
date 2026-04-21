@@ -68,6 +68,7 @@
 
 	/* Live Board design tokens */
 	--color-card-bg-cream: #FFF8E1;
+	--color-card-bg-light: #FFF3C6;
 	--color-bg-spotlight: #00070C;
 	--color-heart-active: #F17676;
 	--color-border-gold: #998C5F;
@@ -77,11 +78,14 @@
 	--color-accent-gold-40: rgba(255, 234, 158, 0.4);
 
 	/* Live Board spacing */
+	--spacing-subsection-gap: 64px;
 	--spacing-sidebar-x: 40px;
+	--spacing-card-gap: 40px;
 
 	/* Live Board borders/radius */
 	--radius-card-kudos: 24px;
 	--radius-pill: 100px;
+	--radius-sm: 4px;
 
 	/* Live Board effects */
 	--text-shadow-hero: 0 4px 4px rgba(0, 0, 0, 0.25), 0 0 6px #FAE287;
@@ -107,4 +111,56 @@ body {
 	background: var(--background);
 	color: var(--foreground);
 	font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Spotlight board: floating/drifting animation for names */
+@keyframes spotlight-float {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	25% {
+		transform: translate(6px, -4px);
+	}
+	50% {
+		transform: translate(-4px, -8px);
+	}
+	75% {
+		transform: translate(-6px, 4px);
+	}
+}
+
+@keyframes spotlight-float-alt {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	25% {
+		transform: translate(-5px, 6px);
+	}
+	50% {
+		transform: translate(7px, 3px);
+	}
+	75% {
+		transform: translate(3px, -5px);
+	}
+}
+
+.spotlight-name {
+	animation-name: spotlight-float;
+	animation-timing-function: ease-in-out;
+	animation-iteration-count: infinite;
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+.spotlight-name--alt {
+	animation-name: spotlight-float-alt;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.spotlight-name,
+	.spotlight-name--alt {
+		animation: none;
+	}
 }

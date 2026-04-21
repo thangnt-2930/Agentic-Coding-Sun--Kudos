@@ -36,23 +36,31 @@ export function LiveBoardPage({
 
   return (
     <div className="flex flex-col gap-16 lg:gap-[var(--spacing-section-gap)]">
-      {/* Hero Section */}
-      <KudosHero
-        title={t.heroTitle}
-        inputPlaceholder={t.inputPlaceholder}
-      />
+      {/* Frame 532: KV + Highlight grouped with 64px gap */}
+      <div className="flex flex-col gap-10 lg:gap-[var(--spacing-subsection-gap)]">
+        {/* Hero Section */}
+        <KudosHero
+          title={t.heroTitle}
+          inputPlaceholder={t.inputPlaceholder}
+        />
 
-      {/* Highlight Kudos Section */}
-      <HighlightKudos
-        subtitle={t.sectionSubtitle}
-        title={t.highlightTitle}
-        filterHashtagLabel={t.filterHashtag}
-        filterDepartmentLabel={t.filterDepartment}
-        initialKudos={highlightKudos}
-      />
+        {/* Highlight Kudos Section */}
+        <HighlightKudos
+          subtitle={t.sectionSubtitle}
+          title={t.highlightTitle}
+          filterHashtagLabel={t.filterHashtag}
+          filterDepartmentLabel={t.filterDepartment}
+          initialKudos={highlightKudos}
+          copyLinkLabel={t.copyLinkLabel}
+          copyLinkToast={t.copyLinkToast}
+          viewDetailsLabel={t.viewDetailsLabel}
+        />
+      </div>
 
       {/* Spotlight Board */}
       <SpotlightBoard
+        subtitle={t.sectionSubtitle}
+        title={t.spotlightTitle}
         data={spotlightData}
         kudosLabel={t.kudosCounter}
         searchPlaceholder={t.searchPlaceholder}

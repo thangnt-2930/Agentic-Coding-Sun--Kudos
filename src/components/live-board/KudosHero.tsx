@@ -33,7 +33,7 @@ export function KudosHero({ title, inputPlaceholder, onInputClick }: KudosHeroPr
       <div className="relative z-10 flex flex-col justify-end h-full px-4 sm:px-10 lg:px-[var(--spacing-page-x)] pb-12 lg:pb-16">
         <div className="flex flex-col gap-6 max-w-4xl">
           {/* Title */}
-          <h1 className="font-[family-name:var(--font-montserrat)] text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight lg:leading-[44px] text-white">
+          <h1 className="font-[family-name:var(--font-montserrat)] text-[36px] font-bold leading-[44px] text-white">
             {title}
           </h1>
 
