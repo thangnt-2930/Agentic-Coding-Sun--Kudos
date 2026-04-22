@@ -11,9 +11,10 @@ import { loginTranslations, type Locale } from "@/libs/i18n/login-translations";
 
 interface LoginPageProps {
   error: string | null;
+  next?: string;
 }
 
-export function LoginPage({ error }: LoginPageProps) {
+export function LoginPage({ error, next }: LoginPageProps) {
   const [locale, setLocale] = useState<Locale>("vi");
   const [cookiesDisabled, setCookiesDisabled] = useState(false);
 
@@ -99,6 +100,7 @@ export function LoginPage({ error }: LoginPageProps) {
             <LoginButton
               label={t.loginButton}
               loadingLabel={t.loginButtonLoading}
+              next={next}
             />
 
             <AuthError error={errorMessage} />

@@ -13,10 +13,12 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Screens | 6 |
-| Discovered | 6 |
+| Total Screens | 7 |
+| Discovered | 7 |
 | Remaining | 0 |
 | Completion | 100% |
+
+**Last Updated**: 2026-04-22 — added Kudo Detail Modal (`kudo-detail-modal`).
 
 ---
 
@@ -30,6 +32,7 @@
 | 4 | Hệ thống giải (Awards Information) | zFYDgyj_pD | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=313:8436) | discovered | [spec.md](specs/zFYDgyj_pD-he-thong-giai/spec.md) | (none - static content) | Homepage, Sun* Kudos |
 | 5 | Sun* Kudos - Live Board | MaZUn5xHXZ | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=2940:13431) | discovered | [spec.md](specs/MaZUn5xHXZ-live-board/spec.md) | GET /api/kudos, GET /api/kudos/highlights, GET /api/kudos/spotlight, POST /api/kudos, POST /api/kudos/:id/heart, GET /api/users/me/stats | Homepage SAA, Awards Information, Viết Kudo (Send Kudos Dialog), Secret Box Dialog, User Profile |
 | 6 | Viết Kudo (Send Kudos Dialog) | ihQ26W78P2 | [Figma](https://www.figma.com/design/9ypp4enmFmdK3YAFJLIu6C?node-id=520:11602) | discovered | [spec.md](specs/ihQ26W78P2-viet-kudo/spec.md) | GET /api/users?search=, GET /api/awards, GET /api/hashtags, POST /api/uploads, POST /api/kudos | Sun* Kudos - Live Board, Homepage SAA, Awards Information |
+| 7 | Kudo Detail Modal | kudo-detail-modal (no Figma frame — mockup screenshot only) | — | discovered | [spec.md](specs/kudo-detail-modal/spec.md) | GET /api/kudos/{id} (server-side via `getKudoById`), POST/DELETE /api/kudos/{id}/heart | Sun* Kudos - Live Board (close → /kudos, hashtag click → /kudos?hashtag=) |
 
 ---
 

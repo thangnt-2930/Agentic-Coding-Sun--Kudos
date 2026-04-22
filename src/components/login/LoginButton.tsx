@@ -9,11 +9,13 @@ import type { LoginState } from "@/types/auth";
 interface LoginButtonProps {
   label?: string;
   loadingLabel?: string;
+  next?: string;
 }
 
 export function LoginButton({
   label = "LOGIN With Google",
   loadingLabel = "Logging in...",
+  next,
 }: LoginButtonProps) {
   const [state, setState] = useState<LoginState>("idle");
 
@@ -23,10 +25,14 @@ export function LoginButton({
     setState("loading");
 
     const supabase = createClient();
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    if (next) {
+      callbackUrl.searchParams.set("next", next);
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callbackUrl.toString(),
       },
     });
 

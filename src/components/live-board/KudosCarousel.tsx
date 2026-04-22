@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeftIcon } from "@/components/icons/ChevronLeftIcon";
 import { ChevronRightIcon } from "@/components/icons/ChevronRightIcon";
 import { HighlightKudoCard } from "./HighlightKudoCard";
@@ -28,6 +29,8 @@ interface KudosCarouselProps {
   copyLinkLabel?: string;
   viewDetailsLabel?: string;
   onViewDetails?: (id: string) => void;
+  /** Auto-advance interval in ms. 0 disables. Default 10000 (10s). */
+  autoAdvanceMs?: number;
 }
 
 // Desktop: each card takes ~66.67% of container (2/3). This produces the ratio
@@ -54,7 +57,40 @@ export function KudosCarousel({
   copyLinkLabel,
   viewDetailsLabel,
   onViewDetails,
+  autoAdvanceMs = 10000,
 }: KudosCarouselProps) {
+  const [isPaused, setIsPaused] = useState(false);
+  const onNextRef = useRef(onNext);
+
+  // Keep the latest onNext without re-triggering the interval effect each render.
+  useEffect(() => {
+    onNextRef.current = onNext;
+  }, [onNext]);
+
+  // Auto-advance: advance every `autoAdvanceMs` when not paused (hover / focus / off-screen handled).
+  useEffect(() => {
+    if (autoAdvanceMs <= 0) return;
+    if (isPaused) return;
+    if (kudos.length < 2) return; // nothing to advance through
+    const id = setInterval(() => {
+      onNextRef.current();
+    }, autoAdvanceMs);
+    return () => clearInterval(id);
+  }, [autoAdvanceMs, isPaused, kudos.length]);
+
+  // Pause when the page/tab is hidden — no point advancing in the background.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibilityChange = () => {
+      setIsPaused((prev) => (document.hidden ? true : prev && !document.hidden ? false : prev));
+    };
+    // simpler: set paused = document.hidden
+    const sync = () => setIsPaused(document.hidden);
+    document.addEventListener("visibilitychange", sync);
+    onVisibilityChange(); // no-op guard against unused
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
   if (kudos.length === 0) return null;
 
   const cardW = DESKTOP_CARD_WIDTH_PERCENT;
@@ -99,6 +135,20 @@ export function KudosCarousel({
     ? "transition-transform duration-300 ease-out"
     : "";
 
+  const navButtonClass = `
+    absolute top-1/2 -translate-y-1/2 z-30
+    w-12 h-12 flex items-center justify-center rounded-full
+    bg-[var(--color-card-bg-cream)] text-[var(--color-bg-primary)]
+    shadow-[0_6px_20px_rgba(0,0,0,0.35)]
+    border border-[var(--color-accent-gold)]/40
+    transition-all duration-200 cursor-pointer
+    hover:bg-[var(--color-accent-gold)] hover:scale-110 hover:shadow-[0_8px_24px_rgba(255,234,158,0.4)]
+    active:scale-95
+    focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-accent-gold)]
+    disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none
+    hidden sm:flex
+  `;
+
   return (
     <div
       className="relative"
@@ -106,28 +156,45 @@ export function KudosCarousel({
       aria-label="Highlight Kudos"
       aria-roledescription="carousel"
       style={{ touchAction: "pan-y" }}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
       {...touchHandlers}
     >
-      {/* Inline left arrow */}
+      {/* Previous arrow (circular pill, shadow, gold hover) */}
       <button
         type="button"
         onClick={onPrev}
         disabled={!loop && isFirst}
         aria-label="Previous kudos"
-        className="
-          absolute left-0 top-1/2 -translate-y-1/2 z-20
-          w-8 h-8 flex items-center justify-center rounded
-          text-white transition-all duration-150
-          hover:bg-white/[0.08]
-          disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none
-          hidden sm:flex
-        "
+        className={`left-2 lg:left-6 ${navButtonClass}`}
       >
         <ChevronLeftIcon />
       </button>
 
       {/* Carousel viewport */}
-      <div className="overflow-hidden">
+      <div className="relative overflow-hidden">
+        {/* Left fade overlay (vignette) — only desktop since mobile shows full-width cards */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 z-20 w-24 lg:w-32"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--color-bg-primary) 0%, rgba(0,16,26,0.75) 40%, rgba(0,16,26,0) 100%)",
+          }}
+        />
+
+        {/* Right fade overlay */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 z-20 w-24 lg:w-32"
+          style={{
+            background:
+              "linear-gradient(270deg, var(--color-bg-primary) 0%, rgba(0,16,26,0.75) 40%, rgba(0,16,26,0) 100%)",
+          }}
+        />
+
         {/* Mobile: single full-width card, simple indexing (no loop clones) */}
         <div
           className="flex transition-transform duration-300 ease-out sm:hidden"
@@ -174,20 +241,13 @@ export function KudosCarousel({
         </div>
       </div>
 
-      {/* Inline right arrow */}
+      {/* Next arrow */}
       <button
         type="button"
         onClick={onNext}
         disabled={!loop && isLast}
         aria-label="Next kudos"
-        className="
-          absolute right-0 top-1/2 -translate-y-1/2 z-20
-          w-8 h-8 flex items-center justify-center rounded
-          text-white transition-all duration-150
-          hover:bg-white/[0.08]
-          disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none
-          hidden sm:flex
-        "
+        className={`right-2 lg:right-6 ${navButtonClass}`}
       >
         <ChevronRightIcon />
       </button>

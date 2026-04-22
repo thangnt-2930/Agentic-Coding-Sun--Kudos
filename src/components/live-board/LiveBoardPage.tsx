@@ -11,9 +11,15 @@ import { getLocale } from "@/libs/i18n/locale";
 import { liveBoardTranslations, type LiveBoardTranslations } from "@/libs/i18n/live-board-translations";
 import type { Locale } from "@/libs/i18n/login-translations";
 import type { KudosPost, UserStats, GiftRecipient, RankUpgrade, SpotlightData } from "@/types/live-board";
+import type { KudoDetailVariant } from "@/components/kudo-detail/KudoDetailModal";
 
 const SendKudosModal = dynamic(
   () => import("@/components/send-kudos/SendKudosModal").then((m) => m.SendKudosModal),
+  { ssr: false },
+);
+
+const KudoDetailModal = dynamic(
+  () => import("@/components/kudo-detail/KudoDetailModal").then((m) => m.KudoDetailModal),
   { ssr: false },
 );
 
@@ -25,6 +31,8 @@ interface LiveBoardPageProps {
   userStats: UserStats;
   giftRecipients: GiftRecipient[];
   rankUpgrades: RankUpgrade[];
+  initialOpenKudo?: KudosPost | null;
+  initialDetailVariant?: KudoDetailVariant;
 }
 
 export function LiveBoardPage({
@@ -35,8 +43,13 @@ export function LiveBoardPage({
   userStats,
   giftRecipients,
   rankUpgrades,
+  initialOpenKudo = null,
+  initialDetailVariant,
 }: LiveBoardPageProps) {
   const notifyCreated = useKudoModalStore((s) => s.notifyCreated);
+  const showDetailModal = !!initialOpenKudo || !!initialDetailVariant;
+  const detailVariant: KudoDetailVariant =
+    initialDetailVariant ?? (initialOpenKudo ? "loaded" : "not-found");
   const [t, setT] = useState<LiveBoardTranslations>(liveBoardTranslations.vi);
 
   useEffect(() => {
@@ -78,6 +91,15 @@ export function LiveBoardPage({
       />
 
       <SendKudosModal currentUserId={currentUserId} onSuccess={notifyCreated} />
+
+      {showDetailModal && (
+        <KudoDetailModal
+          kudo={initialOpenKudo}
+          variant={detailVariant}
+          currentUserId={currentUserId}
+          copyLinkToast={t.copyLinkToast}
+        />
+      )}
 
       {/* All Kudos Section */}
       <AllKudos

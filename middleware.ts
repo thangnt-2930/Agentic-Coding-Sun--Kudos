@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/libs/supabase/middleware";
+import { ensureSafePath } from "@/libs/safe-redirect";
 
 export async function middleware(request: NextRequest) {
   const { supabase, supabaseResponse } = createClient(request);
@@ -18,6 +19,15 @@ export async function middleware(request: NextRequest) {
   if (!user && !path.startsWith("/login") && !path.startsWith("/auth/callback")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    // Preserve the original destination (path + search) as `next=` so OAuth
+    // callback can send the user back where they wanted to go.
+    const originalPathWithSearch = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    const safeNext = ensureSafePath(originalPathWithSearch);
+    if (safeNext && safeNext !== "/") {
+      url.searchParams.set("next", safeNext);
+    } else {
+      url.search = "";
+    }
     const redirect = NextResponse.redirect(url);
     // Clear Supabase auth cookies so the stale token doesn't keep failing.
     for (const cookie of request.cookies.getAll()) {

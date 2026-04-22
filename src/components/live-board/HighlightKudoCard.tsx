@@ -1,3 +1,6 @@
+"use client";
+
+import type { MouseEvent, KeyboardEvent } from "react";
 import { UserInfoBlock } from "./UserInfoBlock";
 import { HashtagBadge } from "./HashtagBadge";
 import { HeartButton } from "./HeartButton";
@@ -26,6 +29,16 @@ function formatTimestamp(dateString: string): string {
   return `${hours}:${minutes} - ${month}/${day}/${year}`;
 }
 
+/**
+ * Returns true when the click/key event should NOT trigger the card-level
+ * detail-open handler — i.e. it originated from a button, link, or any
+ * explicitly interactive descendant.
+ */
+function isClickOnInteractiveChild(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest('button, a, [role="button"]'));
+}
+
 export function HighlightKudoCard({
   kudos,
   liked,
@@ -40,8 +53,33 @@ export function HighlightKudoCard({
   const displayLiked = liked ?? kudos.isLikedByCurrentUser;
   const displayCount = heartCount ?? kudos.heartCount;
 
+  const handleCardClick = (e: MouseEvent<HTMLElement>) => {
+    if (!onViewDetails) return;
+    if (isClickOnInteractiveChild(e.target)) return;
+    onViewDetails();
+  };
+
+  const handleCardKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (!onViewDetails) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (isClickOnInteractiveChild(e.target)) return;
+    e.preventDefault();
+    onViewDetails();
+  };
+
   return (
-    <article className="flex flex-col gap-4 p-6 bg-[var(--color-card-bg-cream)] rounded-[var(--radius-card-kudos)]">
+    <article
+      onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      role={onViewDetails ? "button" : undefined}
+      tabIndex={onViewDetails ? 0 : undefined}
+      aria-label={onViewDetails ? viewDetailsLabel : undefined}
+      className={`flex flex-col gap-4 p-6 bg-[var(--color-card-bg-cream)] rounded-[var(--radius-card-kudos)] transition-shadow duration-200 ${
+        onViewDetails
+          ? "cursor-pointer hover:shadow-[0_8px_24px_rgba(0,0,0,0.15)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-accent-gold)]"
+          : ""
+      }`}
+    >
       {/* Sender → Receiver (vertical stack: avatar top, name, dept+badge) */}
       <UserInfoBlock
         sender={kudos.sender}

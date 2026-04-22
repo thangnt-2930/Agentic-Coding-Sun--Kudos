@@ -1,5 +1,6 @@
 import { createClient } from "@/libs/supabase/server";
 import { sanitizeKudoHtml, extractMentionIds } from "@/libs/sanitize-html";
+import { maskAnonymousSender, maskAnonymousSenderList } from "./mask-anonymous";
 import type { KudosPost, PaginatedResponse } from "@/types/live-board";
 import type { CreateKudosInput, ListKudosInput, HighlightKudosInput } from "./schemas";
 
@@ -105,7 +106,7 @@ export async function listKudos(
 
   return {
     data: {
-      data: kudos,
+      data: maskAnonymousSenderList(kudos),
       nextCursor: hasMore ? kudos[kudos.length - 1].id : null,
     },
     error: null,
@@ -139,7 +140,7 @@ export async function getHighlightKudos(
     k.isLikedByCurrentUser = likedIds.has(k.id);
   }
 
-  return { data: sorted, error: null };
+  return { data: maskAnonymousSenderList(sorted), error: null };
 }
 
 export async function createKudos(
@@ -215,7 +216,7 @@ export async function getKudoById(
   const mapped = mapKudosRow(data as unknown as Record<string, unknown>);
   const likedIds = await getUserLikedKudosIds(currentUserId, [mapped.id]);
   mapped.isLikedByCurrentUser = likedIds.has(mapped.id);
-  return { data: mapped, error: null };
+  return { data: maskAnonymousSender(mapped), error: null };
 }
 
 async function getUserLikedKudosIds(

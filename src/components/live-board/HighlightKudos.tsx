@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useCallback } from "react";
-// useCallback already imported; no action needed
+import { useRouter } from "next/navigation";
 import { DisplaySectionHeader } from "./DisplaySectionHeader";
 import { DropdownFilter } from "./DropdownFilter";
 import { KudosCarousel } from "./KudosCarousel";
@@ -46,6 +46,14 @@ export function HighlightKudos({
   } = useHighlightKudos({ initialKudos });
 
   const carousel = useCarousel({ total: kudos.length, loop: true });
+  const router = useRouter();
+
+  const handleViewDetails = useCallback(
+    (id: string) => {
+      router.push(`/kudos/${encodeURIComponent(id)}`, { scroll: false });
+    },
+    [router],
+  );
 
   // Initial heart state map per kudos
   const heartInitial = useMemo(() => buildHeartInitial(kudos), [kudos]);
@@ -128,6 +136,7 @@ export function HighlightKudos({
             onCopyLink={handleCopyLink}
             copyLinkLabel={copyLinkLabel}
             viewDetailsLabel={viewDetailsLabel}
+            onViewDetails={handleViewDetails}
           />
 
           <div className="flex justify-center mt-6">
